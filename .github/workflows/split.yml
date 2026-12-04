@@ -1,0 +1,22 @@
+name: split-liuyang
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch, verify and split
+        run: |
+          curl -L --retry 8 --retry-delay 5 -o liuyang.zip "https://zenodo.org/api/records/22253842/files/Liuyang_Annotated_Dataset_v1.0.0.zip/content"
+          echo "f7d10e8595951226f082aa585eb4783cc60f24c730f8321897d29bd9ea3a71de  liuyang.zip" | sha256sum -c -
+          mkdir -p parts
+          split -b 10M liuyang.zip parts/part_
+          ls parts | wc -l
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add parts
+          git commit -m "Add Liuyang dataset parts"
+          git push
