@@ -1,0 +1,18 @@
+name: fetch-liuyang
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify
+        run: |
+          curl -L --retry 8 --retry-delay 5 -o liuyang.zip "https://zenodo.org/api/records/22253842/files/Liuyang_Annotated_Dataset_v1.0.0.zip/content"
+          echo "f7d10e8595951226f082aa585eb4783cc60f24c730f8321897d29bd9ea3a71de  liuyang.zip" | sha256sum -c -
+          ls -lh liuyang.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liuyang-annotated
+          path: liuyang.zip
+          retention-days: 2
+          compression-level: 0
