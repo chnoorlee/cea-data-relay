@@ -1,0 +1,26 @@
+name: fetch-liuyang-meta
+on:
+  workflow_dispatch:
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download metadata
+        run: |
+          base=https://zenodo.org/api/records/22253842/files
+          for f in README.md DATASET_CARD.md ACQUISITION_AND_SPLIT_SUMMARY.csv MANIFEST.csv DATE_RENAME_MAPPING.csv Liuyang_Dataset_Manifests_v1.0.0.zip; do
+            curl -L --retry 5 --retry-delay 3 -o "$f" "$base/$f/content"
+          done
+          ls -lh
+          head -80 README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liuyang-meta
+          path: |
+            README.md
+            DATASET_CARD.md
+            ACQUISITION_AND_SPLIT_SUMMARY.csv
+            MANIFEST.csv
+            DATE_RENAME_MAPPING.csv
+            Liuyang_Dataset_Manifests_v1.0.0.zip
+          retention-days: 2
